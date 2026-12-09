@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio FC Barcelona Edition - Interactive Mini Projects</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        barca: {
+                            blue: '#004d98',
+                            darkBlue: '#0a192f',
+                            navy: '#030f26',
+                            garnet: '#a50044',
+                            crimson: '#db004c',
+                            yellow: '#edbb00',
+                            gold: '#ffd700'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .neon-glow-gold {
+            box-shadow: 0 0 20px rgba(237, 187, 0, 0.4);
+        }
+        .neon-glow-garnet {
+            box-shadow: 0 0 20px rgba(165, 0, 68, 0.4);
+        }
+        .glass-panel {
+            background: rgba(10, 25, 47, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(237, 187, 0, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030f26;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a50044;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #edbb00;
+        }
+        .barca-gradient-text {
+            background: linear-gradient(135deg, #edbb00 0%, #ff5252 50%, #edbb00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .barca-stripe-bg {
+            background: linear-gradient(90deg, rgba(0,77,152,0.15) 0%, rgba(165,0,68,0.15) 50%, rgba(0,77,152,0.15) 100%);
+        }
+
+        /* ================= ANIMASI TRANSISI KHAS BARCELONA ================= */
+        #barca-transition {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.18s ease, visibility 0.18s ease;
+        }
+
+        #barca-transition.active {
+            pointer-events: all;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .barca-curtain {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            transform: translateX(-100%);
+        }
+
+        .barca-curtain-stripe {
+            height: 100%;
+            transform: skewX(-12deg) scaleX(1.15);
+            box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .barca-curtain-stripe:nth-child(odd) {
+            background: linear-gradient(180deg, #004d98 0%, #031d44 100%);
+            border-right: 1px solid rgba(237, 187, 0, 0.25);
+        }
+
+        .barca-curtain-stripe:nth-child(even) {
+            background: linear-gradient(180deg, #a50044 0%, #5c0024 100%);
+            border-right: 1px solid rgba(237, 187, 0, 0.25);
+        }
+
+        #barca-transition.entering .barca-curtain {
+            animation: barcaCurtainIn 0.45s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+
+        #barca-transition.leaving .barca-curtain {
+            transform: translateX(0);
+            animation: barcaCurtainOut 0.45s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+
+        @keyframes barcaCurtainIn {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(0%);
+            }
+        }
+
+        @keyframes barcaCurtainOut {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .barca-center-crest {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+            opacity: 0;
+            transform: scale(0.6) rotate(-10deg);
+            transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #barca-transition.crest-show .barca-center-crest {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        .barca-crest-ring {
+            width: 104px;
+            height: 104px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, rgba(237, 187, 0, 0.35), rgba(3, 15, 38, 0.96));
+            border: 3px solid #edbb00;
+            box-shadow: 0 0 35px rgba(237, 187, 0, 0.65), 0 0 65px rgba(165, 0, 68, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px;
+            animation: barcaPulseGold 1.2s infinite ease-in-out;
+        }
+
+        @keyframes barcaPulseGold {
+            0%, 100% {
+                box-shadow: 0 0 26px rgba(237, 187, 0, 0.55), 0 0 50px rgba(0, 77, 152, 0.45);
+            }
+            50% {
+                box-shadow: 0 0 42px rgba(237, 187, 0, 0.9), 0 0 75px rgba(165, 0, 68, 0.7);
+            }
+        }
+
+        @keyframes pageRevealUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-reveal {
+            animation: pageRevealUp 0.4s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-barca-navy text-slate-100 font-sans antialiased selection:bg-barca-yellow selection:text-barca-navy">
+
+    <!-- ================= OVERLAY TRANSISI KHAS FC BARCELONA ================= -->
+    <div id="barca-transition" aria-hidden="true">
+        <div class="barca-curtain">
+            <div class="barca-curtain-stripe"></div>
+            <div class="barca-curtain-stripe"></div>
+            <div class="barca-curtain-stripe"></div>
+            <div class="barca-curtain-stripe"></div>
+            <div class="barca-curtain-stripe"></div>
+            <div class="barca-curtain-stripe"></div>
+        </div>
+        <div class="barca-center-crest">
+            <div class="barca-crest-ring">
+                <img src="images-removebg-preview.png" alt="Logo FC Barcelona" class="w-full h-full object-contain drop-shadow-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="hidden w-full h-full items-center justify-center text-barca-yellow text-4xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+            <span class="px-4 py-1 rounded-full bg-barca-navy/95 border border-barca-yellow/70 text-barca-yellow font-heading font-black text-xs uppercase tracking-[0.22em] shadow-xl">
+                Més que un Club
+            </span>
+        </div>
+    </div>
+
+    <!-- Navbar Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-panel border-b border-barca-yellow/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#about" onclick="navigateToPortfolioSection(event, '#about')" class="text-xl font-black font-heading tracking-wider text-barca-yellow flex items-center gap-2">
+                <img src="images-removebg-preview.png" alt="Logo FC Barcelona" class="w-8 h-8 object-contain" onerror="this.style.display='none'">
+                <span>Fc <span class="text-white"> Barcelona</span></span>
+            </a>
+            <nav id="portfolioNav" class="hidden md:flex space-x-8 text-sm font-semibold">
+                <a href="#about" onclick="navigateToPortfolioSection(event, '#about')" class="text-slate-300 hover:text-barca-yellow transition-colors">Tentang Saya</a>
+                <a href="#interactive-playground" onclick="openMiniProjectPage(event, 'umkm')" class="text-slate-300 hover:text-barca-yellow transition-colors">Mini Project</a>
+                <a href="#skills" onclick="navigateToPortfolioSection(event, '#skills')" class="text-slate-300 hover:text-barca-yellow transition-colors">Fokus Skill</a>
+                <a href="#contact" onclick="navigateToPortfolioSection(event, '#contact')" class="text-slate-300 hover:text-barca-yellow transition-colors">Kontak</a>
+            </nav>
+            <div class="flex items-center gap-2">
+                <button id="backToPortfolioBtn" onclick="exitMiniProjectPage()" class="hidden inline-flex items-center space-x-2 px-3.5 py-2 text-xs font-bold rounded-lg bg-barca-navy hover:bg-barca-garnet text-barca-yellow border border-barca-yellow/40 transition-all duration-300">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Kembali ke Beranda</span>
+                </button>
+                <a id="headerMiniProjectBtn" href="#interactive-playground" onclick="openMiniProjectPage(event, 'umkm')" class="inline-flex items-center space-x-2 px-4 py-2 text-xs font-bold rounded-lg bg-gradient-to-r from-barca-yellow to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-barca-navy transition-all duration-300 shadow-lg neon-glow-gold">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>Mini Project</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-16">
+        <!-- ================= HALAMAN UTAMA PORTOFOLIO ================= -->
+        <div id="portfolio-home-view">
+            <!-- Hero & Profile Section -->
+            <section id="about" class="min-h-[90vh] flex items-center justify-center relative overflow-hidden py-20 px-4 sm:px-6 lg:px-8 barca-stripe-bg">
+                <div class="absolute inset-0 opacity-20 pointer-events-none">
+                    <div class="absolute -top-24 -left-24 w-96 h-96 bg-barca-blue rounded-full filter blur-[120px]"></div>
+                    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-barca-garnet rounded-full filter blur-[120px]"></div>
+                </div>
+
+                <div class="max-w-6xl mx-auto z-10 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center w-full">
+                    <div class="space-y-5 text-left">
+                        <div class="inline-flex items-center space-x-2 px-4 py-1 rounded-full bg-barca-darkBlue/90 border border-barca-yellow/40 text-barca-yellow text-xs font-bold uppercase tracking-widest shadow-md">
+                            <span class="w-2 h-2 rounded-full bg-barca-yellow animate-ping"></span>
+                            <span>Welcome Culé & Visitors</span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-barca-yellow">Tentang Saya</h2>
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black font-heading tracking-tight text-white leading-tight">
+                                Web Portofolio <br>
+                                <span class="barca-gradient-text">Rayhan Zaki</span>
+                            </h1>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+                            Halo! Saya <strong class="text-white">Rayhan Zaki</strong>, siswa kelas 11 SMK Jurusan TJKT yang mendalami infrastruktur jaringan komputer dan sistem telekomunikasi, sekaligus memiliki ketertarikan kuat dalam pengembangan web frontend.
+                        </p>
+
+                        <div class="p-3.5 rounded-xl bg-barca-darkBlue/70 border border-barca-yellow/20 text-xs text-slate-300 italic leading-relaxed shadow-inner">
+                            &ldquo;Filosofi Tiki-Taka FC Barcelona mengajarkan bahwa presisi, strategi, dan kerja sama adalah kunci untuk menghasilkan sebuah karya seni digital yang elegan dan interaktif.&rdquo;
+                        </div>
+
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-center gap-3">
+                                <a href="https://wa.me/628812845385" target="_blank" class="w-10 h-10 rounded-xl bg-barca-darkBlue border border-barca-yellow/40 flex items-center justify-center text-emerald-400 hover:bg-emerald-400 hover:text-barca-navy transition-all shadow" title="WhatsApp">
+                                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                                </a>
+                                <a href="https://instagram.com/rayhanzaa_ky" target="_blank" class="w-10 h-10 rounded-xl bg-barca-darkBlue border border-barca-yellow/40 flex items-center justify-center text-pink-500 hover:bg-pink-500 hover:text-white transition-all shadow" title="Instagram">
+                                    <i class="fa-brands fa-instagram text-lg"></i>
+                                </a>
+                                <a href="https://tiktok.com/@rayhan_zaki" target="_blank" class="w-10 h-10 rounded-xl bg-barca-darkBlue border border-barca-yellow/40 flex items-center justify-center text-cyan-400 hover:bg-cyan-400 hover:text-barca-navy transition-all shadow" title="TikTok">
+                                    <i class="fa-brands fa-tiktok text-lg"></i>
+                                </a>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3">
+                                <a href="#interactive-playground" onclick="openMiniProjectPage(event, 'umkm')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-barca-yellow to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-barca-navy font-extrabold transition-all shadow-lg neon-glow-gold text-xs sm:text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-play"></i> Masuk ke Mini Project
+                                </a>
+                                <a href="#contact" class="px-5 py-3 rounded-xl border border-barca-yellow/40 bg-barca-darkBlue/80 hover:bg-barca-blue text-slate-100 font-semibold transition-all text-xs sm:text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-address-book"></i> Hubungi Saya
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center items-center">
+                        <div class="relative w-64 sm:w-72 lg:w-80 aspect-square">
+                            <div class="w-full h-full rounded-full p-2.5 bg-gradient-to-tr from-barca-yellow via-barca-garnet to-barca-blue shadow-2xl neon-glow-garnet">
+                                <img src="Barcelona Fan Selfie in the Stadium.png" alt="Foto Profil Rayhan Zaki" class="w-full h-full object-cover rounded-full border-4 border-barca-darkBlue shadow-inner">
+                            </div>
+                            <span class="absolute bottom-3 right-6 bg-barca-garnet text-barca-yellow border-2 border-barca-navy text-xs sm:text-sm px-4 py-1.5 rounded-full font-bold shadow-xl flex items-center gap-1.5 animate-bounce">
+                                <i class="fa-solid fa-star"></i> i'm Culés
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ringkasan Mini Project -->
+            <section id="projects" class="py-20 bg-barca-darkBlue/40 border-t border-barca-yellow/20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                    <div class="text-center space-y-3">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-barca-yellow">One Win, Three Point | One Web, Three Project</span>
+                        <h2 class="text-3xl font-extrabold text-white font-heading">Pilih Mini Project</h2>
+                        <p class="text-slate-300 text-sm max-w-lg mx-auto">
+                            Klik kartu di bawah untuk langsung masuk ke halaman khusus Mini Project dengan animasi transisi FC Barcelona.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div onclick="openMiniProjectPage(event, 'umkm')" class="cursor-pointer bg-barca-darkBlue/80 border border-barca-yellow/20 rounded-2xl p-6 hover:border-barca-yellow transition-all flex flex-col justify-between space-y-4 shadow-xl group">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-barca-yellow uppercase">01 • Store</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-barca-yellow transition-colors"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-white">Barça Merchandise Store</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Katalog jersey resmi musim 2026/2027 lengkap dengan keranjang pesanan dan kalkulasi total otomatis.
+                                </p>
+                            </div>
+                            <div class="border-t border-barca-yellow/10 pt-3 flex flex-wrap gap-1.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-barca-navy text-slate-300 border border-slate-700">Katalog Jersey</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-barca-navy text-slate-300 border border-slate-700">Keranjang Pesanan</span>
+                            </div>
+                        </div>
+
+                        <div onclick="openMiniProjectPage(event, 'wisata')" class="cursor-pointer bg-barca-darkBlue/80 border border-barca-yellow/20 rounded-2xl p-6 hover:border-barca-yellow transition-all flex flex-col justify-between space-y-4 shadow-xl group">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-barca-yellow uppercase">02 • Squad 2026/2027</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-barca-yellow transition-colors"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-white">Daftar Pemain Musim Ini</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Daftar lengkap pemain FC Barcelona musim 2026/2027 beserta foto pemain, nomor punggung, dan posisi.
+                                </p>
+                            </div>
+                            <div class="border-t border-barca-yellow/10 pt-3 flex flex-wrap gap-1.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-barca-navy text-slate-300 border border-slate-700">Filter Posisi</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-barca-navy text-slate-300 border border-slate-700">Foto & Nomor</span>
+                            </div>
+                        </div>
+
+                        <div onclick="openMiniProjectPage(event, 'landing')" class="cursor-pointer bg-barca-darkBlue/80 border border-barca-yellow/20 rounded-2xl p-6 hover:border-barca-yellow transition-all flex flex-col justify-between space-y-4 shadow-xl group">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-barca-yellow uppercase">03 • Stadium</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-barca-yellow transition-colors"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-white">Spotify Camp Nou Reconstruction</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Halaman transformasi stadion berkapasitas 105.000 kursi, museum trofi, dan akses transportasi pintar.
+                                </p>
+                            </div>
+                            <div class="border-t border-barca-yellow/10 pt-3 flex flex-wrap gap-1.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-barca-navy text-slate-300 border border-slate-700">Hero Section</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-barca-navy text-slate-300 border border-slate-700">CTA Tiket</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills" class="py-16 bg-barca-darkBlue/60 border-t border-barca-yellow/20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center space-y-2 mb-10">
+                        <h2 class="text-2xl font-bold text-white font-heading">Penguasaan Teknologi Frontend</h2>
+                        <p class="text-slate-300 text-xs">Elemen kunci yang diterapkan pada keseluruhan proyek portofolio ini.</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div class="p-4 rounded-xl bg-barca-navy border border-barca-yellow/20 space-y-2 hover:border-barca-yellow/60 transition-all">
+                            <i class="fa-brands fa-html5 text-3xl text-orange-500"></i>
+                            <p class="text-xs font-semibold text-slate-300">HTML</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-barca-navy border border-barca-yellow/20 space-y-2 hover:border-barca-yellow/60 transition-all">
+                            <i class="fa-brands fa-css3-alt text-3xl text-cyan-400"></i>
+                            <p class="text-xs font-semibold text-slate-300">CSS</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-barca-navy border border-barca-yellow/20 space-y-2 hover:border-barca-yellow/60 transition-all">
+                            <i class="fa-brands fa-js text-3xl text-barca-yellow"></i>
+                            <p class="text-xs font-semibold text-slate-300">JavaScript</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-barca-navy border border-barca-yellow/20 space-y-2 hover:border-barca-yellow/60 transition-all">
+                            <i class="fa-solid fa-mobile-screen-button text-3xl text-barca-garnet"></i>
+                            <p class="text-xs font-semibold text-slate-300">Responsive UI/UX</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION KONTAK -->
+            <section id="contact" class="py-20 border-t border-barca-yellow/20 relative">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center space-y-3 mb-12">
+                        <h2 class="text-3xl font-extrabold text-white font-heading">KONTAK</h2>
+                        <p class="text-xs text-slate-400">Hubungi saya melalui platform di bawah ini untuk kolaborasi atau informasi lebih lanjut.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                        <a href="https://wa.me/628812845385" target="_blank" class="glass-panel rounded-2xl p-6 border border-barca-yellow/30 hover:border-barca-yellow text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-lg">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-2xl mx-auto">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-white">WhatsApp / No HP</h4>
+                            <p class="text-xs text-slate-300">+62 8812845385</p>
+                        </a>
+
+                        <a href="https://tiktok.com/@rayhan_zaki" target="_blank" class="glass-panel rounded-2xl p-6 border border-barca-yellow/30 hover:border-barca-yellow text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-lg">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center text-2xl mx-auto">
+                                <i class="fa-brands fa-tiktok"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-white">TikTok</h4>
+                            <p class="text-xs text-slate-300">@rayhan_zaki</p>
+                        </a>
+
+                        <a href="https://instagram.com/rayhanzaa_ky" target="_blank" class="glass-panel rounded-2xl p-6 border border-barca-yellow/30 hover:border-barca-yellow text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-lg">
+                            <div class="w-12 h-12 rounded-xl bg-pink-500/20 border border-pink-500/40 text-pink-400 flex items-center justify-center text-2xl mx-auto">
+                                <i class="fa-brands fa-instagram"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-white">Instagram</h4>
+                            <p class="text-xs text-slate-300">@rayhanzaa_ky</p>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= HALAMAN KHUSUS MINI PROJECT ================= -->
+        <section id="interactive-playground" class="hidden min-h-screen py-12 bg-barca-darkBlue/75 border-y border-barca-yellow/20 relative page-reveal">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-barca-yellow/20">
+                    <div class="space-y-1">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-barca-yellow">Halaman Mini Project • Musim 2026/2027</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-heading">Mini Project Interactive Hub</h2>
+                    </div>
+                    <button onclick="exitMiniProjectPage()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-barca-navy hover:bg-barca-garnet text-white border border-barca-yellow/40 text-xs font-bold transition-all">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Kembali ke Halaman Portofolio</span>
+                    </button>
+                </div>
+
+                <!-- Tab Buttons Barca Styled (Transisi setiap pindah mini project) -->
+                <div class="flex flex-wrap justify-center gap-3 mb-8">
+                    <button id="tab-umkm" onclick="switchProject('umkm')" class="tab-btn px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 flex items-center space-x-2 bg-gradient-to-r from-barca-garnet to-barca-blue text-white shadow-lg border border-barca-yellow/40">
+                        <i class="fa-solid fa-store"></i>
+                        <span>1. Barca Store</span>
+                    </button>
+                    <button id="tab-wisata" onclick="switchProject('wisata')" class="tab-btn px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 flex items-center space-x-2 bg-barca-navy/80 hover:bg-barca-blue text-slate-300 border border-slate-700">
+                        <i class="fa-solid fa-users"></i>
+                        <span>2. Daftar Pemain Musim Ini</span>
+                    </button>
+                    <button id="tab-landing" onclick="switchProject('landing')" class="tab-btn px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 flex items-center space-x-2 bg-barca-navy/80 hover:bg-barca-blue text-slate-300 border border-slate-700">
+                        <svg class="w-5 h-5 text-white fill-none stroke-current stroke-2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
+                            <line x1="12" y1="4" x2="12" y2="20" />
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M 2 8 H 6 V 16 H 2" />
+                            <path d="M 22 8 H 18 V 16 H 22" />
+                        </svg>
+                        <span>3. Spotify Camp Nou Reconstruction</span>
+                    </button>
+                </div>
+
+                <!-- App Viewer Box -->
+                <div id="miniProjectViewer" class="glass-panel rounded-2xl p-4 sm:p-8 min-h-[550px] shadow-2xl relative overflow-hidden">
+
+                    <!-- ================= MINI PROJECT 1: BARCA STORE ================= -->
+                    <div id="app-umkm" class="space-y-6">
+                        <div class="border-b border-barca-yellow/20 pb-4 flex flex-wrap justify-between items-center gap-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span class="text-barca-yellow"><i class="fa-solid fa-shirt"></i></span> Barca Store Official
+                                </h3>
+                                <p class="text-xs text-slate-300 mt-1">Pilih jersey favoritmu & lihat total pemesanan secara otomatis.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4" id="kulinerMenuList"></div>
+
+                            <div class="bg-barca-navy/90 border border-barca-yellow/30 rounded-xl p-5 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-b border-barca-yellow/20 pb-2 flex items-center justify-between">
+                                        <span>Rincian Pesanan</span>
+                                        <i class="fa-solid fa-receipt text-barca-yellow"></i>
+                                    </h4>
+                                    <div id="cartItems" class="space-y-3 text-xs text-slate-300"></div>
+                                </div>
+
+                                <div class="border-t border-barca-yellow/20 pt-4 space-y-3">
+                                    <div class="flex justify-between text-sm font-bold text-white">
+                                        <span>Total Harga:</span>
+                                        <span id="totalHarga" class="text-barca-yellow text-base">Rp 0</span>
+                                    </div>
+                                    <button onclick="checkoutOrder()" class="w-full py-3 rounded-lg bg-barca-yellow hover:bg-yellow-400 text-barca-navy font-black text-xs uppercase tracking-wider transition-colors shadow-lg">
+                                        Proses Pemesanan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= MINI PROJECT 2: DAFTAR PEMAIN MUSIM 2026/2027 ================= -->
+                    <div id="app-wisata" class="hidden space-y-6">
+                        <div class="border-b border-barca-yellow/20 pb-4 flex flex-wrap justify-between items-center gap-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span class="text-barca-yellow"><i class="fa-solid fa-users"></i></span> Daftar Pemain FC Barcelona Musim 2026/2027
+                                </h3>
+                                <p class="text-xs text-slate-300 mt-1">Skuad utama Blaugrana musim ini lengkap dengan foto pemain, nomor punggung, dan posisi.</p>
+                            </div>
+                        </div>
+
+                        <!-- Filter Posisi Pemain -->
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <button onclick="filterWisata('all', this)" class="wisata-filter px-3.5 py-2 rounded-lg bg-barca-garnet text-white font-bold border border-barca-yellow/30">Semua Pemain</button>
+                            <button onclick="filterWisata('forward', this)" class="wisata-filter px-3.5 py-2 rounded-lg bg-barca-navy border border-slate-700 hover:bg-barca-blue text-slate-300">Penyerang</button>
+                            <button onclick="filterWisata('midfielder', this)" class="wisata-filter px-3.5 py-2 rounded-lg bg-barca-navy border border-slate-700 hover:bg-barca-blue text-slate-300">Gelandang</button>
+                            <button onclick="filterWisata('defender', this)" class="wisata-filter px-3.5 py-2 rounded-lg bg-barca-navy border border-slate-700 hover:bg-barca-blue text-slate-300">Bek</button>
+                            <button onclick="filterWisata('goalkeeper', this)" class="wisata-filter px-3.5 py-2 rounded-lg bg-barca-navy border border-slate-700 hover:bg-barca-blue text-slate-300">Kiper</button>
+                        </div>
+
+                        <!-- Grid Daftar Pemain -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="wisataGrid"></div>
+                    </div>
+
+                    <!-- ================= MINI PROJECT 3: PRODUCT LANDING PAGE ================= -->
+                    <div id="app-landing" class="hidden space-y-8">
+                        <div class="border-b border-barca-yellow/20 pb-3 flex flex-wrap justify-between items-center gap-4">
+                            <div>
+                                <div class="flex items-center space-x-3">
+                                    <svg class="w-6 h-6 text-barca-yellow fill-none stroke-current stroke-2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="2" y="4" width="20" height="16" rx="2" ry="2" />
+                                        <line x1="12" y1="4" x2="12" y2="20" />
+                                        <circle cx="12" cy="12" r="3" />
+                                        <path d="M 2 8 H 6 V 16 H 2" />
+                                        <path d="M 22 8 H 18 V 16 H 22" />
+                                    </svg>
+                                    <h3 class="text-xl font-bold text-white">3. Transformasi Markas Legendaris Blaugrana</h3>
+                                </div>
+                                <p class="text-xs text-slate-300 mt-1">Menyaksikan era baru stadion termegah di dunia dengan kapasitas 105.000 penonton, fasilitas atap modern, dan teknologi ramah lingkungan tercanggih.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-barca-navy/80 p-6 sm:p-8 rounded-2xl border border-barca-yellow/20">
+                            <div class="space-y-4">
+                                <span class="px-3 py-1 rounded-md text-[10px] font-extrabold bg-barca-garnet text-barca-yellow uppercase tracking-widest">
+                                    Official Barça Merchandise
+                                </span>
+                                <h4 class="text-3xl font-black text-white leading-tight font-heading">Camp Nou Immersive Experience</h4>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    Jelajahi museum interaktif sejarah trofi, ruang ganti pemain bintang, dan teknologi rumput hybrid terbaru.
+                                </p>
+                                <div class="pt-2 flex flex-wrap items-center gap-4">
+                                    <button onclick="triggerCTA('Pre-Order Ticket Barça')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-barca-yellow to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-barca-navy font-black text-xs uppercase tracking-wider transition-all shadow-lg neon-glow-gold">
+                                        PESAN TIKET STADION
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="relative flex justify-center">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpuXzJTdds9dhyZTH4-3jRIEa8vXWVOJycu2j7MUjH0Q&s=10" alt="Ticket Barça" class="rounded-xl border border-barca-yellow/30 shadow-xl object-cover w-full h-64 sm:h-72">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-4 bg-barca-navy/90 border border-barca-yellow/20 rounded-xl space-y-2">
+                                <i class="fa-solid fa-chair text-barca-yellow text-xl mb-3"></i>
+                                <h5 class="text-sm font-bold text-white">Kapasitas 105.000 Kursi</h5>
+                                <p class="text-xs text-slate-400">Stadion sepak bola terbesar di Eropa dengan tribun 360 derajat yang memberikan pandangan sempurna dari setiap sudut.</p>
+                            </div>
+                            <div class="p-4 bg-barca-navy/90 border border-barca-yellow/20 rounded-xl space-y-2">
+                                <i class="fa-solid fa-trophy text-barca-yellow text-xl mb-3"></i>
+                                <h5 class="text-sm font-bold text-white">Museum & Sejarah Klub</h5>
+                                <p class="text-xs text-slate-400">Koleksi lengkap trofi Liga Champions, Ballon d'Or para legenda, dan galeri interaktif sejarah FC Barcelona.</p>
+                            </div>
+                            <div class="p-4 bg-barca-navy/90 border border-barca-yellow/20 rounded-xl space-y-2">
+                                <i class="fa-solid fa-train-subway text-barca-yellow text-xl mb-3"></i>
+                                <h5 class="text-sm font-bold text-white">Akses Transportasi Pintar</h5>
+                                <p class="text-xs text-slate-400">Terintegrasi langsung dengan jalur metro baru dan area parkir bawah tanah khusus kendaraan listrik (EV).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast Box -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 glass-panel px-4 py-3 rounded-xl border border-barca-yellow/50 text-barca-yellow text-xs font-semibold flex items-center space-x-3 shadow-2xl">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toastMsg">Pesan Notifikasi</span>
+    </div>
+
+    <!-- Footer Barça Edition -->
+    <footer class="bg-barca-navy border-t border-barca-yellow/20 py-8 text-center text-slate-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 space-y-3">
+            <p class="text-barca-yellow font-heading font-extrabold tracking-widest uppercase">
+                <i class="fa-solid fa-shield-halved mr-1"></i> Visca el Barça i Visca Catalunya
+            </p>
+            <p>&copy; 2026 Web Developer Portfolio — FC Barcelona Edition.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ================= ANIMASI TRANSISI KHAS BARCELONA =================
+        let isTransitioning = false;
+        let currentActiveTab = 'umkm';
+
+        function playBarcaTransition(onMidpoint) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            const overlay = document.getElementById('barca-transition');
+            overlay.classList.remove('leaving', 'crest-show');
+            overlay.classList.add('active', 'entering');
+
+            setTimeout(() => {
+                overlay.classList.add('crest-show');
+                if (typeof onMidpoint === 'function') {
+                    onMidpoint();
+                }
+            }, 300);
+
+            setTimeout(() => {
+                overlay.classList.remove('crest-show', 'entering');
+                overlay.classList.add('leaving');
+            }, 720);
+
+            setTimeout(() => {
+                overlay.classList.remove('active', 'leaving');
+                isTransitioning = false;
+            }, 1180);
+        }
+
+        function openMiniProjectPage(event, tabKey = 'umkm') {
+            if (event) event.preventDefault();
+
+            playBarcaTransition(() => {
+                document.getElementById('portfolio-home-view').classList.add('hidden');
+                document.getElementById('portfolioNav').classList.add('hidden');
+                document.getElementById('headerMiniProjectBtn').classList.add('hidden');
+                document.getElementById('backToPortfolioBtn').classList.remove('hidden');
+
+                const playground = document.getElementById('interactive-playground');
+                playground.classList.remove('hidden');
+                applyTabView(tabKey);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            });
+        }
+
+        function exitMiniProjectPage() {
+            playBarcaTransition(() => {
+                document.getElementById('interactive-playground').classList.add('hidden');
+                document.getElementById('backToPortfolioBtn').classList.add('hidden');
+                document.getElementById('headerMiniProjectBtn').classList.remove('hidden');
+                document.getElementById('portfolioNav').classList.remove('hidden');
+
+                const homeView = document.getElementById('portfolio-home-view');
+                homeView.classList.remove('hidden');
+                homeView.classList.add('page-reveal');
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            });
+        }
+
+        function navigateToPortfolioSection(event, hashSelector) {
+            const playgroundVisible = !document.getElementById('interactive-playground').classList.contains('hidden');
+            if (playgroundVisible) {
+                if (event) event.preventDefault();
+                playBarcaTransition(() => {
+                    document.getElementById('interactive-playground').classList.add('hidden');
+                    document.getElementById('backToPortfolioBtn').classList.add('hidden');
+                    document.getElementById('headerMiniProjectBtn').classList.remove('hidden');
+                    document.getElementById('portfolioNav').classList.remove('hidden');
+                    document.getElementById('portfolio-home-view').classList.remove('hidden');
+
+                    const target = document.querySelector(hashSelector);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'instant' });
+                    }
+                });
+            }
+        }
+
+        // ================= BARCA STORE DATA & LOGIC =================
+        const kulinerData = [
+	   	    { id: 1, name: "Jersey Home 2026/2027", price: 1899000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSf2cIQCE1hB9r_yenJuq-pLYqda0wCMMp2gyTaY_6dfQ&s=10" },
+            { id: 2, name: "Jersey Away 2026/2027", price: 2589888, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTIyTQA6rk44rBpbRa0JnjD2TMlBQ1jWLwAn79LmOPUA&s=10" },
+            { id: 3, name: "Jersey Third 2026/2027", price: 1750000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtpfmvvDC0bWHRVSsauUJ9KgRrDxgvN7crNlxDZFe-sg&s=10" },
+            { id: 4, name: "Jersey Kolaborasi FC Barcelona x Olivia Rodrigo", price: 3500000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKAYShzQ1XleZPlEANWmnoODsCJesT3fZ5u-5SzCjypA&s=10" }
+        ];
+
+        let cart = {};
+
+        function renderKulinerMenu() {
+            const container = document.getElementById('kulinerMenuList');
+            container.innerHTML = kulinerData.map(item => `
+                <div class="bg-barca-navy/80 border border-barca-yellow/20 rounded-xl overflow-hidden flex flex-col justify-between p-3 space-y-3">
+                    <div class="w-full h-64 bg-white flex items-center justify-center rounded-lg border border-barca-yellow/30 p-3 overflow-hidden">
+                        <img src="${item.img}" alt="${item.name}" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">${item.name}</h4>
+                        <p class="text-xs text-barca-yellow font-semibold mt-1">Rp ${item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-slate-800 pt-2">
+                        <span class="text-[11px] text-slate-400">Pilih Jumlah:</span>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateCart(${item.id}, -1)" class="w-7 h-7 rounded bg-barca-darkBlue hover:bg-slate-700 text-slate-200 text-xs font-bold">-</button>
+                            <span id="qty-${item.id}" class="text-xs font-bold text-white px-1">0</span>
+                            <button onclick="updateCart(${item.id}, 1)" class="w-7 h-7 rounded bg-barca-yellow hover:bg-yellow-400 text-barca-navy text-xs font-black">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCart(id, change) {
+            cart[id] = (cart[id] || 0) + change;
+            if (cart[id] < 0) cart[id] = 0;
+
+            document.getElementById(`qty-${id}`).textContent = cart[id];
+            renderCartSummary();
+        }
+
+        function renderCartSummary() {
+            const container = document.getElementById('cartItems');
+            const totalEl = document.getElementById('totalHarga');
+            let total = 0;
+            let itemsHtml = '';
+
+            Object.keys(cart).forEach(id => {
+                const qty = cart[id];
+                if (qty > 0) {
+                    const item = kulinerData.find(m => m.id == id);
+                    const subtotal = item.price * qty;
+                    total += subtotal;
+                    itemsHtml += `
+                        <div class="flex justify-between items-center bg-barca-darkBlue p-2 rounded border border-slate-800">
+                            <div>
+                                <p class="font-semibold text-slate-200">${item.name}</p>
+                                <p class="text-[10px] text-slate-400">${qty} x Rp ${item.price.toLocaleString('id-ID')}</p>
+                            </div>
+                            <span class="font-bold text-barca-yellow">Rp ${subtotal.toLocaleString('id-ID')}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = itemsHtml || '<p class="text-slate-400 italic text-center py-4">Belum ada jersey yang dipilih.</p>';
+            totalEl.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function checkoutOrder() {
+            const totalQty = Object.values(cart).reduce((a, b) => a + b, 0);
+            if (totalQty === 0) {
+                showToast("Pilih minimal 1 jersey sebelum memesan.");
+                return;
+            }
+            showToast("Pesanan jersey berhasil dibuat! Visca el Barça!");
+            cart = {};
+            kulinerData.forEach(item => {
+                const qtyEl = document.getElementById(`qty-${item.id}`);
+                if (qtyEl) qtyEl.textContent = '0';
+            });
+            renderCartSummary();
+        }
+
+        // ================= DATA DAFTAR PEMAIN MUSIM 2026/2027 =================
+        function playerAvatarFallback(name) {
+            const initials = name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#004d98"/><stop offset="100%" stop-color="#a50044"/></linearGradient></defs><rect width="160" height="160" rx="20" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#edbb00" font-family="Montserrat, sans-serif" font-weight="800" font-size="44">${initials}</text></svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        const squadData = [
+            {
+                name: "Lamine Yamal",
+                number: "#10",
+                role: "Penyerang • RW",
+                category: "forward",
+                nationality: "Spanyol",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamine_Yamal_in_2025.jpg"
+            },
+            {
+                name: "Raphinha",
+                number: "#11",
+                role: "Penyerang • LW / RW / ST",
+                category: "forward",
+                nationality: "Brasil",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Raphinha.jpg"
+            },
+            {
+                name: "Dominik Livaković",
+                number: "#35",
+                role: "Kiper • GK",
+                category: "goalkeeper",
+                nationality: "Croatia",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQH5txSYwcMyUrI28rq92HXgOZ-mlT2xw0_CPu9E_dJZLeB7jxBfg28Ets1aDhFgEXPFJvd0a6W9Lq087uYlhqUlaVvg81kGxkzEXyiR9OJ&s=10"
+            },
+            {
+                name: "Pedri",
+                number: "#8",
+                role: "Gelandang • CM",
+                category: "midfielder",
+                nationality: "Spanyol",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Pedri.jpg"
+            },
+            {
+                name: "Gavi",
+                number: "#6",
+                role: "Gelandang • CM",
+                category: "midfielder",
+                nationality: "Spanyol",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Gavi_(footballer).jpg"
+            },
+            {
+                name: "Dani Olmo",
+                number: "#20",
+                role: "Gelandang • CAM",
+                category: "midfielder",
+                nationality: "Spanyol",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Dani_Olmo_France_v_Spain_7.24.26-176.jpg"
+            },
+            {
+                name: "Frenkie de Jong",
+                number: "#21",
+                role: "Gelandang • CM / CDM",
+                category: "midfielder",
+                nationality: "Belanda",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Frenkie_de_Jong_(2019).jpg"
+            },
+            {
+                name: "Pau Cubarsí",
+                number: "#5",
+                role: "Bek • CB",
+                category: "defender",
+                nationality: "Spanyol",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Pau_Cubarsi_France_v_Spain_7.24.26-115.jpg"
+            },
+            {
+                name: "Jules Koundé",
+                number: "#23",
+                role: "Bek • RB / CB",
+                category: "defender",
+                nationality: "Prancis",
+                photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Jules_Kound%C3%A9.jpg"
+            },
+            {
+                name: "Alejandro Balde",
+                number: "#3",
+                role: "Bek • LB",
+                category: "defender",
+                nationality: "Spanyol",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnZ6D88VQPj_7J7K05uzY3zAczmsEVWbVCPtrSoShQtqHVGMhlWg6JH-rfcnmUNt7_SKi_x-3_A6SJ5ADT7li-KmNDmhduxHx0cBHTw04t&s=10"
+            },
+            {
+                name: "Joan Garcia",
+                number: "#13",
+                role: "Kiper • GK",
+                category: "goalkeeper",
+                nationality: "Spanyol",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrKoSlN_AT96WqMY3MKhvw-uI7rwM8MvuO_0d8joZ1GA&s=10"
+            },
+            {
+                name: "Anthoni Gordon",
+                number: "#17",
+                role: "Penyerang • LW / ST",
+                category: "forward",
+                nationality: "inggris",
+                photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTRDJ5mA-xVIBL0F6cvldmn_qfG6Mw3DkILsNPW8am3DSdxMNXtp3zvoT2e54ZJAtVwn5l-TUaKGhpWwBVfaG30mTbv3xghPIknLXBzHu-TzITjqnoEIxP359cUJQy1BvYNNFEFNtpfY4Q&s=19"
+            },
+			{
+                name: "Wojciech Szczęsny",
+                number: "#1",
+                role: "Kiper • GK",
+                category: "goalkeeper",
+                nationality: "Polandia",
+                photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcQE2TfSxDZ7JxRxx4G9Wp9s6xm6LUKEGCCJmDFngIEJVB_iXbDPUrZN_mrAxHIbGy2epBuiA2cSzOFYMIeY72b0dDIiKxIdGg5Vk9ZMOMrA9kwBS6W63117XvH0YuxkYGXqvSx3sC1Miqg&s=19"
+			},
+			{
+                name: "Eric García",
+                number: "#24",
+                role: " bek • cb ",
+                category: "defender",
+                nationality: "Spayol",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHjg5J9srd0ROD0Z6wIxMppxSa18RZRa_BhbCz6PM1KXXMNgo48v3t6kIf0XCFbt96hIL4Li8bZjp0TPhCGO_5Po-g98958noeqNKOACP_tA&s=10"
+			},
+			{
+                name: "João Cancelo",
+                number: "#2",
+                role: "Bek • RB / CB",
+                category: "defender",
+                nationality: "Portugal",
+                photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcQWAnT3eF6bTYVwgE4smBchwH1VUr5GzsSS1CzfJKFcFuXf5ANgUK-CO9PdL8Vz9m4kIbuiLHTPsFkZYE4CsHkVjahx_qMPMC_7cVGm9nXzzdP_7hI5DpYDO-UUgUJhmF7fl3qEAPrLnhmi&s=19"
+			},
+			{
+                name: "Andreas Christensen",
+                number: "#15",
+                role: " bek • cb ",
+                category: "defender",
+                nationality: "denmark",
+                photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTr_9AoWh7CBfgAFNux3ebrme0U-900IOObh3KLgJ_101s1NJNs1L_-7F95MoLkLw5UvW1rR4MaMdaM9Ift0VbTP5JEwFEndnFwhbKzXajq0wDK5H6P7VqDYy4wLWflpVutmE7cnnqEdsM&s=19"
+			},
+			{
+                name: "Gerard Martín",
+                number: "#18",
+                role: " bek • Lb / Cb ",
+                category: "defender",
+                nationality: "Spayol",
+                photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcRCEPNTdlIqWByCRj09iweDsQPkP2nDlrwCOTEZJ8wZFGiVWjogcMLFFaVgpcI7ZPapgWvgcGNzvpMhWc-vy0ZkqYBBLyjbmlre3JZV47IoHiZhK1PkIhJitfzQqloCKE7wolUcebo4fp9i&s=19"
+			},
+			{
+                name: "Rodri",
+                number: "#16",
+                role: " Gelandang • Cdm / Cm ",
+                category: "midfielder",
+                nationality: "Spayol",
+                photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcT51_NPiP6jAEOkCOzFw1eWFYwdfnizkE4ausl96c2RyhS2h2o0IKvGTuBDBrZeCF-owN1-6Er6otQjZhwQLO-G39jI3KTa3MemVGvin4rpwWJAk9xf-V_b84M0ARCHIHW-1XgF-92y-Y4&s=19"
+			},
+			{
+                name: "Karim Adeyemi",
+                number: "#14",
+                role: " Penyerang • Cam / Rw / Lw ",
+                category: "forward",
+                nationality: "Jerman",
+				photo: "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTWnafqmQcDMmTG2rjXbNCbaUhNDszc2uaX61SW0OM6tt76ssYd_6mGo8AsX--M8uIDXwF6--YEyFq2AsxBk0Z9DKbdpuzIjqKm6TCcnEl_kfrFa2Vj3GhUEJL0Gmq9bb1aPXt5DYcmtsbH&s=19"
+			},
+			{
+                name: "Fermín López",
+                number: "#7",
+                role: " Gelandang • Cam / Cm / Lw  ",
+                category: "midfielder",
+                nationality: "Spayol",
+				photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbF73_idBCqdZTG3ZI29pPPNSjZDcdkIIKO6UesfPwLw&s=10"
+			},
+			{
+                name: "Xavi Espart",
+                number: "#12",
+                role: " Gelandang • Cm / Lb  ",
+                category: "midfielder",
+                nationality: "Spayol",
+				photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWINLEnFB01G64h_ZziRSjF2nmPa1jzV0bXP4bpD5csZVZkiyT9WMFgVId6MXhCtC050VNIbs417wHpo6u_xsJMXeXGzbgTpQYIbXijIlkJg&s=10"
+            },
+			{
+                name: "Roony Bardghji",
+                number: "#19",
+                role: " Penyerang • Cam / Rw  ",
+                category: "forward",
+                nationality: "Swedia",
+				photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiibLoU5ncLcG9enKvdQQXm1xWtYQD6cNvAC9duZ7FsaAia8M4iJMX6H5AaydR8UIbUJru0_WNGUTfCkTabmjAChy82Z3IOv1e690fRqMX&s=10"
+		    },
+			{
+                name: "Marc Bernal",
+                number: "#22",
+                role: " Gealandang • Cdm / Cm  ",
+                category: "midfielder",
+                nationality: "Spayol",
+				photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ54ilzLQUkLvYWF_qOxGRMcGq68e96Zuw1lpqIvDySZa7KLs_wnhtwVgGzy56SnMd6pqnYh2-we8_FCvMSq3bYOe2qidlgfNSmNf83k38WPA&s=10"
+		    },
+			{
+                name: "Gabriel Jesus",
+                number: "#9",
+                role: " Penyerang • St ",
+                category: "forward",
+                nationality: "Brazil",
+				photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZd_DxM8N35E3guC4RaFxiYDf4TvVEPvGZk9V-aLvmDg&s"
+		 },
+		];
+
+
+        function renderWisata(category = 'all') {
+            const container = document.getElementById('wisataGrid');
+            const filtered = category === 'all' ? squadData : squadData.filter(p => p.category === category);
+
+            container.innerHTML = filtered.map(p => `
+                <div class="bg-barca-navy/85 border border-barca-yellow/25 hover:border-barca-yellow rounded-xl overflow-hidden p-4 flex items-center gap-4 transition-all shadow-lg">
+                    <img
+                        src="${p.photo}"
+                        alt="${p.name}"
+                        class="w-20 h-20 rounded-xl object-cover border-2 border-barca-yellow/60 shrink-0 bg-barca-darkBlue"
+                        onerror="this.onerror=null; this.src='${playerAvatarFallback(p.name)}';"
+                    >
+                    <div class="space-y-1 min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black px-2 py-0.5 rounded bg-barca-garnet text-barca-yellow border border-barca-yellow/30">${p.number}</span>
+                            <span class="text-[10px] text-slate-400 font-semibold">${p.nationality}</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white truncate">${p.name}</h4>
+                        <p class="text-xs text-barca-yellow font-semibold"><i class="fa-solid fa-shirt mr-1"></i>${p.role}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterWisata(category, btnEl) {
+            document.querySelectorAll('.wisata-filter').forEach(btn => {
+                btn.classList.remove('bg-barca-garnet', 'text-white', 'font-bold', 'border-barca-yellow/30');
+                btn.classList.add('bg-barca-navy', 'text-slate-300', 'border-slate-700');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-barca-navy', 'text-slate-300', 'border-slate-700');
+                btnEl.classList.add('bg-barca-garnet', 'text-white', 'font-bold', 'border-barca-yellow/30');
+            }
+            renderWisata(category);
+        }
+
+        // ================= SWITCH MINI PROJECT TAB DENGAN TRANSISI BARCA =================
+        function applyTabView(appKey) {
+            currentActiveTab = appKey;
+            document.getElementById('app-umkm').classList.add('hidden');
+            document.getElementById('app-wisata').classList.add('hidden');
+            document.getElementById('app-landing').classList.add('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-gradient-to-r', 'from-barca-garnet', 'to-barca-blue', 'text-white', 'border-barca-yellow/40');
+                btn.classList.add('bg-barca-navy/80', 'text-slate-300', 'border-slate-700');
+            });
+
+            const activeBtn = document.getElementById(`tab-${appKey}`);
+            activeBtn.classList.remove('bg-barca-navy/80', 'text-slate-300', 'border-slate-700');
+            activeBtn.classList.add('bg-gradient-to-r', 'from-barca-garnet', 'to-barca-blue', 'text-white', 'border-barca-yellow/40');
+
+            const activeApp = document.getElementById(`app-${appKey}`);
+            activeApp.classList.remove('hidden');
+            activeApp.classList.remove('page-reveal');
+            void activeApp.offsetWidth;
+            activeApp.classList.add('page-reveal');
+        }
+
+        function switchProject(appKey) {
+            if (appKey === currentActiveTab) return;
+            playBarcaTransition(() => {
+                applyTabView(appKey);
+            });
+        }
+
+        function triggerCTA(actionName) {
+            showToast(`Aksi "${actionName}" berhasil dijalankan!`);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initial Load
+        renderKulinerMenu();
+        renderWisata('all');
+        applyTabView('umkm');
+    </script>
+</body>
